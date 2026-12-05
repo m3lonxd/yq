@@ -675,6 +675,32 @@ var traversePathOperatorScenarios = []expressionScenario{
 		expression:    ". = (.x = 1)",
 		expectedError: "alias cycle detected",
 	},
+	{
+		skipDoc:     true,
+		description: "Map traversal with empty dynamic index expression yields empty instead of splatting",
+		document:    `{a: 1, b: 2}`,
+		expression:  `.[select(false)]`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Array traversal with empty dynamic index expression yields empty instead of splatting",
+		document:    `[1, 2, 3]`,
+		expression:  `.[select(false)]`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Inline map traversal with empty dynamic index expression yields empty instead of splatting",
+		expression:  `{"a": 1, "b": 2}[select(false)]`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Inline array traversal with empty dynamic index expression yields empty instead of splatting",
+		expression:  `[1, 2, 3][select(false)]`,
+		expected:    []string{},
+	},
 }
 
 func TestTraversePathOperatorScenarios(t *testing.T) {

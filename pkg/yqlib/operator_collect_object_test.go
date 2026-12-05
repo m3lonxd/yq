@@ -199,6 +199,53 @@ var collectObjectOperatorScenarios = []expressionScenario{
 			"D0, P[], ()::a:\n    b: foo\nd:\n    e: bar\n",
 		},
 	},
+	{
+		skipDoc:     true,
+		description: "Object construction yields empty when first entry produces no matches",
+		expression:  `{"a": select(false), "b": 1}`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Object construction yields empty when last entry produces no matches",
+		expression:  `{"b": 1, "a": select(false)}`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Object construction yields empty when middle entry produces no matches",
+		expression:  `{"a": 1, "b": select(false), "c": 2}`,
+		expected:    []string{},
+	},
+	{
+		skipDoc:     true,
+		description: "Filtered empty stream in object map does not resurrect fields or splat empty dynamic indices",
+		document: `devices:
+  d1:
+    target: tgt1
+    firmware: fw1
+  d2:
+    target: tgt2
+    firmware: fw2
+    snapshots_only: true
+  d3:
+    target: tgt3
+    firmware: fw3
+    snapshots_only: true
+labs:
+  lab1:
+    proxy: p1
+    maintainers: [m1]
+    devices: [d1, d2]
+  lab2:
+    proxy: p2
+    maintainers: [m2]
+    devices: [d3]`,
+		expression: `.devices as $devices | .labs as $labs | .labs | keys | map(. as $lab | $labs[$lab].devices | map(select($devices[.] != null and $devices[.].snapshots_only != true) | { "device": ., "proxy": $labs[$lab].proxy, "target": $devices[.].target, "firmware": $devices[.].firmware, "maintainers": $labs[$lab].maintainers, "snapshots_only": ($devices[.].snapshots_only // false) })) | flatten`,
+		expected: []string{
+			"D0, P[], (!!seq)::- device: d1\n  proxy: p1\n  target: tgt1\n  firmware: fw1\n  maintainers: [m1]\n  snapshots_only: false\n",
+		},
+	},
 }
 
 func TestCollectObjectOperatorScenarios(t *testing.T) {

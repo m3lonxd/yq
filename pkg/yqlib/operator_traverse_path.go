@@ -123,7 +123,17 @@ func traverseArrayOperator(d *dataTreeNavigator, context Context, expressionNode
 	if expressionNode.Operation.Preferences != nil {
 		prefs = expressionNode.Operation.Preferences.(traversePreferences)
 	}
+	if rhs.MatchingNodes.Len() == 0 {
+		return context.ChildContext(list.New()), nil
+	}
 	var indicesToTraverse = rhs.MatchingNodes.Front().Value.(*CandidateNode).Content
+
+	isSplat := expressionNode.RHS != nil &&
+		expressionNode.RHS.RHS != nil &&
+		expressionNode.RHS.RHS.Operation.OperationType == emptyOpType
+	if !isSplat && len(indicesToTraverse) == 0 {
+		return context.ChildContext(list.New()), nil
+	}
 
 	log.Debugf("indicesToTraverse %v", len(indicesToTraverse))
 

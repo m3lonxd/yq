@@ -49,7 +49,7 @@ func collectObjectOperator(d *dataTreeNavigator, originalContext Context, _ *Exp
 
 	newObject := list.New()
 	for i := 0; i < len(first.Content); i++ {
-		additions, err := collect(d, context.ChildContext(list.New()), rotated[i])
+		additions, err := collect(d, context.ChildContext(list.New()), rotated[i], true)
 		if err != nil {
 			return Context{}, err
 		}
@@ -72,7 +72,7 @@ func collectObjectOperator(d *dataTreeNavigator, originalContext Context, _ *Exp
 
 }
 
-func collect(d *dataTreeNavigator, context Context, remainingMatches *list.List) (Context, error) {
+func collect(d *dataTreeNavigator, context Context, remainingMatches *list.List, isFirst bool) (Context, error) {
 	if remainingMatches.Len() == 0 {
 		return context, nil
 	}
@@ -87,9 +87,14 @@ func collect(d *dataTreeNavigator, context Context, remainingMatches *list.List)
 		return Context{}, err
 	}
 
-	if context.MatchingNodes.Len() == 0 {
-		log.Debugf("collectObjectOperation - collect context is empty, next")
-		return collect(d, splatted, remainingMatches)
+	if splatted.MatchingNodes.Len() == 0 {
+		log.Debugf("collectObjectOperation - collect splatted is empty, returning empty")
+		return context.ChildContext(list.New()), nil
+	}
+
+	if isFirst {
+		log.Debugf("collectObjectOperation - collect first entry, next")
+		return collect(d, splatted, remainingMatches, false)
 	}
 
 	newAgg := list.New()
@@ -110,6 +115,6 @@ func collect(d *dataTreeNavigator, context Context, remainingMatches *list.List)
 			newAgg.PushBack(newCandidate)
 		}
 	}
-	return collect(d, context.ChildContext(newAgg), remainingMatches)
+	return collect(d, context.ChildContext(newAgg), remainingMatches, false)
 
 }
